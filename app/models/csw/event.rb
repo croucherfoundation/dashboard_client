@@ -26,12 +26,13 @@ class Csw::Event < ActiveResource::Base
       raise ArgumentError, "Event IDs must be positive integers" unless ids.all? { |id| id.match?(/\A[1-9]\d*\z/) }
 
       Array(get(:contract_events, ids: ids)).map do |event|
+        attributes = event.with_indifferent_access
         %i[event_id title chinese_title description chinese_description slug year status].index_with do |attribute|
-          event.public_send(attribute)
+          attributes[attribute]
         end
       end
-        rescue ActiveResource::ClientError, ActiveResource::ServerError,
-          ActiveResource::ConnectionError, ActiveResource::TimeoutError => e
+    rescue ActiveResource::ClientError, ActiveResource::ServerError,
+           ActiveResource::ConnectionError, ActiveResource::TimeoutError => e
       Rails.logger.error("Dashboard event summaries unavailable: #{e.message}")
       []
     end
