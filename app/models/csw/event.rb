@@ -18,5 +18,22 @@ class Csw::Event < ActiveResource::Base
       Rails.logger.error("Server error while creating contract event: #{e.message}")
       nil
     end
+
+    def contract_events(event_ids)
+      ids = Array(event_ids).map(&:to_s).uniq
+      return [] if ids.empty?
+      raise ArgumentError, "At most 100 event IDs may be requested" if ids.length > 100
+      raise ArgumentError, "Event IDs must be positive integers" unless ids.all? { |id| id.match?(/\A[1-9]\d*\z/) }
+
+      Array(get(:contract_events, ids: ids)).map do |event|
+        %i[event_id title chinese_title description chinese_description slug year status].index_with do |attribute|
+          event.public_send(attribute)
+        end
+      end
+        rescue ActiveResource::ClientError, ActiveResource::ServerError,
+          ActiveResource::ConnectionError, ActiveResource::TimeoutError => e
+      Rails.logger.error("Dashboard event summaries unavailable: #{e.message}")
+      []
+    end
   end
 end
