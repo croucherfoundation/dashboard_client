@@ -1,4 +1,5 @@
 require_relative 'spec_helper'
+require 'open3'
 
 RSpec.describe DashboardClient::ApplicationEvent do
   let(:secret) { 'school-tour-source-test-secret' }
@@ -21,6 +22,12 @@ RSpec.describe DashboardClient::ApplicationEvent do
 
   def fetch_event
     described_class.fetch(reference: {'id' => '634'}, actor_uid: 'staff', secret: secret)
+  end
+
+  it 'loads the client and its error hierarchy in a fresh Ruby process' do
+    _, stderr, status = Open3.capture3(RbConfig.ruby, '-I', File.expand_path('../lib', __dir__),
+      '-e', 'require "dashboard_client"; abort "Invalid error hierarchy" unless DashboardClient::ApplicationEvent::Unavailable < DashboardClient::Error')
+    expect(status.success?).to be(true), stderr
   end
 
   it 'uses the configured backend, bounded timeouts and a scoped token that expires after 60 seconds' do
