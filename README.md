@@ -20,9 +20,52 @@ Or install it yourself as:
 
     $ gem install dashboard_client
 
-## Usage
+## Application event source
 
-TODO: Write usage instructions here
+`DashboardClient::ApplicationEvent.fetch` retrieves an application event and its
+sections using the signed staff-scoped Dashboard endpoint:
+
+```ruby
+event = DashboardClient::ApplicationEvent.fetch(
+  reference: {'id' => '634'}, # Alternatively: {'slug' => 'test-tour'}
+  actor_uid: staff.uid,
+  secret: ENV.fetch('DROOM_AUTH_SECRET')
+)
+event.fetch('sessions')
+```
+
+Set `DASHBOARD_API_URL` to the Dashboard backend reachable by the caller. Supply
+the same authentication secret used by Dashboard. Tokens expire after 60 seconds;
+Dashboard rechecks the staff account and event permissions. Requests use a
+10-second timeout and a 3-second connection timeout. Configuration, HTTP,
+network and invalid-response errors raise
+`DashboardClient::ApplicationEvent::Unavailable`; callers must surface them.
+
+The result is a string-keyed hash containing `id`, `participation_method` and
+`sessions`. The caller remains responsible for validating public event URLs
+against its configured CSW origin and checking session completeness before
+publishing a form.
+
+This client uses Faraday 2's built-in JSON response middleware; the obsolete
+Faraday 1 `faraday_middleware` dependency is no longer required.
+
+For Applications development, its Git dependency can use this local checkout:
+
+```sh
+bundle config set --local local.dashboard_client ../Gems/dashboard_client
+bundle install
+```
+
+Before deploying, publish the 0.12.2 changes to this repository's `main` branch,
+remove the override in Applications, and refresh its lockfile:
+
+```sh
+bundle config unset --local local.dashboard_client
+bundle update dashboard_client
+```
+
+Commit that refreshed Applications lockfile. A lockfile resolved against
+uncommitted local gem changes does not make those changes available to CI.
 
 ## Development
 
