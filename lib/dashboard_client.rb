@@ -9,3 +9,4 @@ module DashboardClient
 end
 
 require "dashboard_client/application_event"
+require "dashboard_client/school_tour_allocation"
