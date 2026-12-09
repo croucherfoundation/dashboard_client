@@ -28,6 +28,10 @@ module DashboardClient
       send_command(:delete, 'release', application_id, actor_uid, secret, {})
     end
 
+    def self.status(application_id:, actor_uid:, secret:)
+      send_command(:get, 'status', application_id, actor_uid, secret, {})
+    end
+
     def self.send_command(verb, action, application_id, actor_uid, secret, details)
       api_url = ENV.fetch('DASHBOARD_API_URL') { raise Unavailable, 'DASHBOARD_API_URL is not configured' }
       raise Unavailable, 'Shared authentication is not configured' if secret.blank?
